@@ -30,6 +30,8 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
   .card > h2{font-size:14.5px;font-weight:800;color:var(--gold2);margin-bottom:10px}
   label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:10px 0 5px}
+  select{width:100%;background:var(--card2);border:1.3px solid var(--line);border-radius:12px;color:var(--ink);
+    font-family:inherit;font-size:14.5px;padding:11px 12px;outline:none;appearance:none}
   input,textarea{width:100%;background:var(--card2);border:1.3px solid var(--line);border-radius:12px;color:var(--ink);
     font-family:inherit;font-size:14.5px;padding:11px 12px;outline:none}
   input:focus,textarea:focus{border-color:rgba(201,167,90,.65);background:#1E1917}
@@ -141,6 +143,18 @@
       <input id="shopName" data-path="name">
       <label for="shopWa">رقم الواتساب (بالكود الدولي، من غير +)</label>
       <input id="shopWa" data-path="whatsapp" inputmode="tel">
+      <label for="shopPhone">رقم الموبايل اللي يظهر في آخر الصفحة</label>
+      <input id="shopPhone" data-path="phone" inputmode="tel">
+      <label for="shopTag">وصف قصير تحت الاسم في الصفحة الرئيسية</label>
+      <textarea id="shopTag" data-path="tagline"></textarea>
+      <label for="shopAddr">العنوان (اختياري)</label>
+      <input id="shopAddr" data-path="address">
+      <label for="shopHours">مواعيد العمل (اختياري)</label>
+      <input id="shopHours" data-path="hours">
+      <label for="shopDelNote">سطر التوصيل آخر الصفحة</label>
+      <input id="shopDelNote" data-path="deliveryNote">
+      <label for="shopChips">الشرايح اللي فوق في الصورة الكبيرة (كل شريحة في سطر)</label>
+      <textarea id="shopChips" data-path="chips" data-lines="1" rows="3"></textarea>
       <div class="switch">
         <div class="t">إظهار الأسعار<small id="priceState">الأسعار مخفية دلوقتي</small></div>
         <div class="sw" id="priceSwitch" role="switch" aria-checked="false" tabindex="0"></div>
@@ -151,6 +165,24 @@
       <input id="noteLabel" data-path="ui.noteLabel" placeholder="ملاحظة على الصنف">
       <label for="notePlaceholder">نص المثال اللي جوه خانة الملاحظة</label>
       <input id="notePlaceholder" data-path="ui.notePlaceholder" placeholder="مثال: تغليف هدية، اسم على العلبة">
+    </div>
+
+    <div class="card">
+      <h2>الطلب والتوصيل</h2>
+      <label for="delFee">رسوم التوصيل (ج.م) — سيبها 0 لو التوصيل مجاني</label>
+      <input id="delFee" data-path="deliveryFee" data-num="1" inputmode="decimal" type="number" min="0" step="1">
+      <label for="delMode">طريقة حساب التوصيل</label>
+      <select id="delMode" data-path="deliveryMode">
+        <option value="fixed">رقم ثابت على كل الطلبات</option>
+        <option value="area">حسب المنطقة (تتفقوا في واتساب)</option>
+      </select>
+      <label for="minOrd">أقل قيمة للطلب (ج.م) — 0 يعني مفيش حد أدنى</label>
+      <input id="minOrd" data-path="minOrder" data-num="1" inputmode="decimal" type="number" min="0" step="1">
+      <label for="freeOver">توصيل مجاني فوق كام (ج.م) — 0 يعني مفيش</label>
+      <input id="freeOver" data-path="freeDeliveryOver" data-num="1" inputmode="decimal" type="number" min="0" step="1">
+      <label for="cur">العملة</label>
+      <input id="cur" data-path="currency" placeholder="ج.م">
+      <p class="note">لو اخترت «حسب المنطقة»، السلة ورسالة الواتساب هيكتبوا «التوصيل: حسب المنطقة» بدل رقم.</p>
     </div>
 
     <div id="cats"></div>
@@ -290,6 +322,17 @@
     $('#shopName').value = data.name || '';
     $('#shopWa').value = data.whatsapp || '';
     $('#priceNote').value = data.priceNote || '';
+    $('#shopPhone').value = data.phone || '';
+    $('#shopTag').value = data.tagline || '';
+    $('#shopAddr').value = data.address || '';
+    $('#shopHours').value = data.hours || '';
+    $('#shopDelNote').value = data.deliveryNote || '';
+    $('#shopChips').value = (data.chips || []).join('\n');
+    $('#delFee').value = data.deliveryFee || 0;
+    $('#delMode').value = data.deliveryMode === 'area' ? 'area' : 'fixed';
+    $('#minOrd').value = data.minOrder || 0;
+    $('#freeOver').value = data.freeDeliveryOver || 0;
+    $('#cur').value = data.currency || '';
     data.ui = data.ui || {};
     $('#noteLabel').value = data.ui.noteLabel || '';
     $('#notePlaceholder').value = data.ui.notePlaceholder || '';
@@ -534,7 +577,10 @@
       var el = e.target;
       if (!data) return;
       if (el.dataset && el.dataset.path) {
-        setPath(data, el.dataset.path, el.value);
+        var v = el.value;
+        if (el.dataset.num) { v = parseFloat(v); if (isNaN(v)) v = 0; }
+        if (el.dataset.lines) { v = el.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+        setPath(data, el.dataset.path, v);
         if (el.dataset.path === 'name') $('#brandSub').textContent = el.value || '';
         markDirty();
         return;
@@ -550,6 +596,9 @@
 
     document.addEventListener('change', function (e) {
       var el = e.target;
+      if (el.tagName === 'SELECT' && el.dataset && el.dataset.path) {
+        setPath(data, el.dataset.path, el.value); markDirty(); return;
+      }
       if (el.dataset && el.dataset.photo) { handlePhoto(el); return; }
       if (el.dataset && el.dataset.size) { render(); }
     });
@@ -597,4 +646,4 @@
 })();
 </script>
 </body>
-  </html>
+</html>
