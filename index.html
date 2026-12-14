@@ -667,7 +667,7 @@ footer{padding:8px 14px 120px}
         g.choices.map(function (c, ci) {
           return '<label class="opt-c"><input type="' + (g.multi ? 'checkbox' : 'radio') + '" name="g' + gi + '" data-g="' + gi + '" data-c="' + ci + '"' +
             (!g.multi && ci === 0 ? ' checked' : '') + '><span class="tick' + (g.multi ? ' sq' : '') + '"></span><span>' + esc(c.label) + '</span>' +
-            (c.delta ? '<span class="d">' + (c.delta > 0 ? '+' : '') + fmt(c.delta) + '</span>' : '') + '</label>';
+            (SHOW ? '<span class="d">' + money((it.price || 0) + (c.delta || 0)) + '</span>' : '') + '</label>';
         }).join('') + '</div></div>';
     }).join('');
   }
