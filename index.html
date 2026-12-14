@@ -490,6 +490,15 @@ footer{padding:8px 14px 120px}
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function photoOf(it) { return it.photo ? (PHOTOS[it.photo] || it.photo) : ''; }
+  // لو الصورة على مسار الموقع وGitHub Pages لسه ما نشرش الملف، نقراها من raw مباشرة
+  function rawOf(p) {
+    if (!p || /^(data:|https?:)/i.test(p)) return '';
+    return 'https://raw.githubusercontent.com/vipam0089-cyber/amber-menu/main/' + String(p).replace(/^\/+/, '');
+  }
+  function imgFallback(p) {
+    var r = rawOf(p);
+    return r ? ' onerror="this.onerror=null;this.src=\'' + r + '\'"' : '';
+  }
   function allItems() {
     var out = [];
     (SHOP.categories || []).forEach(function (c) { (c.items || []).forEach(function (i) { out.push(i); }); });
@@ -564,7 +573,7 @@ footer{padding:8px 14px 120px}
   function cardHtml(it) {
     var ph = photoOf(it);
     var thumb = ph
-      ? '<img src="' + esc(ph) + '" alt="' + esc(it.name) + '" loading="lazy">'
+      ? '<img src="' + esc(ph) + '" alt="' + esc(it.name) + '" loading="lazy"' + imgFallback(ph) + '>'
       : '<span class="ph">' + esc(it.name.trim().charAt(0)) + '</span>';
     var badge = it.badge ? '<span class="badge' + (it.badgeHot ? ' hot' : '') + '">' + esc(it.badge) + '</span>' : '';
     var action = it.soldOut
@@ -590,7 +599,7 @@ footer{padding:8px 14px 120px}
       cells = '<button class="pc" data-addv="' + esc(it.id) + '" data-ci="-1"><b>' + (SHOW ? fmt(it.price) : 'اطلب') + '</b></button>';
     }
     var ph = photoOf(it);
-    var thumb = ph ? '<div class="rimg"><img src="' + esc(ph) + '" alt="' + esc(it.name) + '" loading="lazy"></div>' : '';
+    var thumb = ph ? '<div class="rimg"><img src="' + esc(ph) + '" alt="' + esc(it.name) + '" loading="lazy"' + imgFallback(ph) + '></div>' : '';
     return '<div class="row' + (it.soldOut ? ' sold' : '') + '" data-open="' + esc(it.id) + '">' + thumb +
       '<div class="ri"><h3>' + esc(it.name) + (it.badge ? '<span class="rbadge">' + esc(it.badge) + '</span>' : '') + '</h3>' +
       (it.desc ? '<div class="rd">' + esc(it.desc) + '</div>' : '') + '</div>' +
@@ -601,7 +610,7 @@ footer{padding:8px 14px 120px}
     var items = cat.items || [];
     var feat = items.filter(function (i) { return photoOf(i); })[0] || items[0];
     var img = cat.hero ? (PHOTOS[cat.hero] || cat.hero) : (feat ? photoOf(feat) : '');
-    var visual = img ? '<img src="' + esc(img) + '" alt="' + esc(cat.name) + '">'
+    var visual = img ? '<img src="' + esc(img) + '" alt="' + esc(cat.name) + '"' + imgFallback(img) + '>'
       : '<span class="ph">' + esc(cat.name.trim().charAt(0)) + '</span>';
     return '<div class="feature" id="feature">' + visual +
       '<button class="fgo" data-catjump="' + esc(cat.id) + '">شوف القسم</button>' +
@@ -675,7 +684,7 @@ footer{padding:8px 14px 120px}
     state.editing = { item: it, qty: 1 };
     var ph = photoOf(it);
     $('#ishPhoto').className = 'ish-photo' + (ph ? '' : ' plain');
-    $('#ishPhoto').innerHTML = ph ? '<img src="' + esc(ph) + '" alt="' + esc(it.name) + '">' : '<span class="ph">' + esc(it.name.trim().charAt(0)) + '</span>';
+    $('#ishPhoto').innerHTML = ph ? '<img src="' + esc(ph) + '" alt="' + esc(it.name) + '"' + imgFallback(ph) + '>' : '<span class="ph">' + esc(it.name.trim().charAt(0)) + '</span>';
     $('#ishBody').innerHTML =
       '<h2 class="ish-title">' + esc(it.name) + '</h2>' +
       (it.desc ? '<p class="ish-desc">' + esc(it.desc) + '</p>' : '') +
