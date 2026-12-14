@@ -254,6 +254,8 @@ html[data-theme="gold"] .row .rbadge{background:rgba(201,167,90,.16);color:#E8C9
   font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:6px}
 .btn-copy svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn-copy:active{background:rgba(176,138,62,.12)}
+html[data-theme="gold"] .btn-copy{border-color:rgba(201,167,90,.55);background:rgba(201,167,90,.08);color:#E8C97D}
+html[data-theme="gold"] .btn-copy:active{background:rgba(201,167,90,.18)}
 </style>
 </head>
 <body>
@@ -388,6 +390,11 @@ html[data-theme="gold"] .row .rbadge{background:rgba(201,167,90,.16);color:#E8C9
 .btn-wa:active{background:#178a45}
 .btn-wa svg{width:21px;height:21px;fill:#fff}
 .btn-wa[disabled]{background:#B9C9BF;box-shadow:none}
+html[data-theme="gold"] .btn-wa{background:linear-gradient(180deg,#EDD293 0%,#C9A75A 100%);color:#0B0908;font-weight:800;
+  box-shadow:0 8px 22px rgba(201,167,90,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-theme="gold"] .btn-wa:active{background:linear-gradient(180deg,#DCC07C 0%,#A98A45 100%);box-shadow:0 4px 14px rgba(201,167,90,.22)}
+html[data-theme="gold"] .btn-wa svg{fill:#0B0908}
+html[data-theme="gold"] .btn-wa[disabled]{background:rgba(201,167,90,.20);color:rgba(244,238,227,.45);box-shadow:none}
 .err{color:#C0392B;font-size:12px;font-weight:600;margin-top:6px;display:none}
 .err.on{display:block}
 .empty-cart{text-align:center;padding:36px 10px;color:var(--muted);font-size:14px}
