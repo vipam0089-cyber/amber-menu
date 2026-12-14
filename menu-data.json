@@ -22,7 +22,7 @@
   "address": "",
   "hours": "",
   "deliveryNote": "توصيل لكل محافظات مصر — التفاصيل بالاتفاق على واتساب",
-  "deliveryFee": 0,
+  "deliveryFee": 40,
   "minOrder": 0,
   "orderTypes": [
     "delivery"
@@ -695,5 +695,6 @@
   "ui": {
     "noteLabel": "ملاحظة على الصنف",
     "notePlaceholder": "مثال: تغليف هدية، اسم على العلبة…"
-  }
+  },
+  "freeDeliveryOver": 1000
 }
