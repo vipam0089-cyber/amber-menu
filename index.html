@@ -680,6 +680,13 @@ footer{padding:8px 14px 120px}
     });
     return out;
   }
+  function ui(k, dflt) {
+    var u = SHOP.ui || {};
+    return (u[k] || '').trim() || dflt;
+  }
+  function noteLabel() { return ui('noteLabel', 'ملاحظة على الصنف'); }
+  function notePlaceholder() { return ui('notePlaceholder', 'مثال: تغليف هدية، اسم على العلبة…'); }
+
   function unitPrice(it, opts) {
     return (it.price || 0) + opts.reduce(function (s, o) { return s + (o.delta || 0); }, 0);
   }
@@ -693,10 +700,9 @@ footer{padding:8px 14px 120px}
     $('#ishBody').innerHTML =
       '<h2 class="ish-title">' + esc(it.name) + '</h2>' +
       (it.desc ? '<p class="ish-desc">' + esc(it.desc) + '</p>' : '') +
-      (SHOW ? '<div class="ish-price">' + fmt(it.price) + '<small>' + CUR + '</small></div>' : '') +
       optionsHtml(it) +
-      '<div class="note-field"><div class="opt-h"><b>ملاحظة على الصنف</b><span class="hint">اختياري</span></div>' +
-      '<textarea id="ishNote" placeholder="مثال: بدون بصل، صوص زيادة…" rows="2"></textarea></div>';
+      '<div class="note-field"><div class="opt-h"><b>' + esc(noteLabel()) + '</b><span class="hint">اختياري</span></div>' +
+      '<textarea id="ishNote" placeholder="' + esc(notePlaceholder()) + '" rows="2"></textarea></div>';
     renderIshFoot();
     openSheet('#itemSheet');
   }
