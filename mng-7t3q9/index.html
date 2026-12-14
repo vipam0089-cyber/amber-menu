@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>·</title>
+<style>
+  :root{
+    --paper:#0B0908; --card:#141110; --card2:#1A1614; --line:rgba(201,167,90,.22);
+    --gold:#C9A75A; --gold2:#E8C97D; --ink:#F4EEE3; --muted:#A79A84;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--paper);color:var(--ink);font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-size:15px;line-height:1.5;
+    padding-bottom:96px}
+  a{color:var(--gold2)}
+  header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 14px;
+    background:rgba(11,9,8,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  header .logo{width:38px;height:38px;border-radius:50%;overflow:hidden;border:1px solid rgba(201,167,90,.5);flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:800}
+  header .logo img{width:100%;height:100%;object-fit:cover;display:block}
+  header h1{font-size:15.5px;font-weight:800}
+  header .sub{font-size:11px;color:var(--muted);margin-top:-2px}
+  header .state{margin-inline-start:auto;font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;
+    border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  header .state.ok{color:#8FE0AE;border-color:rgba(79,180,119,.45);background:rgba(79,180,119,.10)}
+  header .state.bad{color:#F0A79B;border-color:rgba(224,106,90,.45);background:rgba(224,106,90,.10)}
+  main{padding:14px 12px 8px;max-width:640px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+  .card > h2{font-size:14.5px;font-weight:800;color:var(--gold2);margin-bottom:10px}
+  label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:10px 0 5px}
+  input,textarea{width:100%;background:var(--card2);border:1.3px solid var(--line);border-radius:12px;color:var(--ink);
+    font-family:inherit;font-size:14.5px;padding:11px 12px;outline:none}
+  input:focus,textarea:focus{border-color:rgba(201,167,90,.65);background:#1E1917}
+  textarea{min-height:64px;resize:vertical;line-height:1.45}
+  input[type=number]{-moz-appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .switch{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--card2);border:1.3px solid var(--line);
+    border-radius:12px;padding:11px 12px}
+  .switch .t{flex:1;font-size:13.5px;font-weight:700}
+  .switch .t small{display:block;color:var(--muted);font-weight:600;font-size:11.5px;margin-top:1px}
+  .sw{width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;flex:0 0 auto;transition:.18s}
+  .sw::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;
+    background:#fff;transition:.18s}
+  .sw.on{background:linear-gradient(180deg,#EDD293,#C9A75A)}
+  .sw.on::after{inset-inline-start:23px}
+  .item{border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:9px;background:rgba(255,255,255,.015)}
+  .item .head{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+  .item .head .idx{font-size:11px;color:var(--muted);font-weight:700}
+  .item .head .del{margin-inline-start:auto;font:inherit;font-size:11.5px;font-weight:700;color:#F0A79B;
+    background:rgba(224,106,90,.10);border:1px solid rgba(224,106,90,.35);border-radius:9px;padding:5px 9px}
+  .photo-row{display:flex;align-items:center;gap:9px;margin-top:9px}
+  .pthumb{width:52px;height:52px;border-radius:12px;overflow:hidden;flex:0 0 auto;border:1px solid var(--line);
+    background:#1A1512;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--gold)}
+  .pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .pbtn{font:inherit;font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(201,167,90,.10);
+    border:1.3px solid rgba(201,167,90,.45);border-radius:11px;padding:9px 12px;text-align:center}
+  .pbtn.busy{opacity:.6}
+  .pdel{font:inherit;font-size:11.5px;font-weight:700;color:#F0A79B;background:transparent;border:0;padding:6px}
+  .sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+  .sizes .sz{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:7px 8px}
+  .sizes .sz span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-bottom:3px}
+  .sizes .sz input{padding:0;border:0;background:transparent;font-size:13.5px;font-weight:700;text-align:center}
+  .add{width:100%;margin-top:10px;font:inherit;font-size:13.5px;font-weight:800;color:var(--gold2);
+    background:rgba(201,167,90,.08);border:1.4px dashed rgba(201,167,90,.45);border-radius:12px;padding:11px}
+  .add:active{background:rgba(201,167,90,.16)}
+  .cat{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;background:var(--card)}
+  .cat .cat-head{display:flex;align-items:center;gap:8px}
+  .cat .cat-head .del{margin-inline-start:auto;font:inherit;font-size:11.5px;font-weight:700;color:#F0A79B;
+    background:rgba(224,106,90,.10);border:1px solid rgba(224,106,90,.35);border-radius:9px;padding:5px 9px}
+  .cat input.catname{font-weight:800;font-size:15px;background:transparent;border:0;padding:6px 0}
+  .cat input.catname:focus{background:var(--card2);border-radius:8px;padding:6px 8px}
+  .bar{position:fixed;inset-inline:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(11,9,8,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    display:flex;gap:8px;align-items:center}
+  .bar .btn-save{flex:1;font:inherit;font-size:15px;font-weight:800;color:#0B0908;border:0;border-radius:14px;height:50px;
+    background:linear-gradient(180deg,#EDD293,#C9A75A);box-shadow:0 8px 20px rgba(201,167,90,.25)}
+  .bar .btn-save[disabled]{background:rgba(201,167,90,.22);color:rgba(244,238,227,.45);box-shadow:none}
+  .bar .btn-ghost{font:inherit;font-size:12.5px;font-weight:800;color:var(--gold2);background:transparent;
+    border:1.4px solid rgba(201,167,90,.45);border-radius:14px;height:50px;padding:0 13px}
+  .note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:8px}
+  .note b{color:var(--ink)}
+  ol.steps{padding-inline-start:18px;font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:4px}
+  ol.steps b{color:var(--ink)}
+  .warn{margin-top:10px;font-size:12px;line-height:1.55;color:#F3C9A8;background:rgba(201,167,90,.09);
+    border:1px solid rgba(201,167,90,.35);border-radius:12px;padding:10px 11px}
+  .toast{position:fixed;inset-inline:12px;bottom:78px;z-index:40;background:#1D1917;border:1px solid rgba(201,167,90,.4);
+    color:var(--ink);border-radius:14px;padding:11px 13px;font-size:13px;font-weight:700;text-align:center;
+    opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+  .toast.on{opacity:1;transform:none}
+  .toast.bad{border-color:rgba(224,106,90,.55);color:#F6D6CF}
+  .denied{padding:60px 16px;text-align:center;color:var(--muted);font-size:15px;font-weight:700}
+  .hidden{display:none !important}
+  .pulse{animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.55}}
+</style>
+</head>
+<body>
+
+<header id="hdr" class="hidden">
+  <div class="logo" id="brandLogo">·</div>
+  <div>
+    <h1>إدارة المنيو</h1>
+    <div class="sub" id="brandSub"></div>
+  </div>
+  <div class="state" id="connState">·</div>
+</header>
+
+<main>
+  <!-- مش مسموح -->
+  <section id="denied" class="denied">مش مسموح</section>
+
+  <!-- بيتأكد -->
+  <section id="checking" class="denied hidden">لحظة…</section>
+
+  <!-- إعداد أول مرة -->
+  <section id="setup" class="hidden">
+    <div class="card">
+      <h2>تجهيز الصفحة (مرة واحدة)</h2>
+      <p class="note">الصفحة دي بتعدّل المنيو مباشرة على GitHub من غير أي سيرفر. محتاجة «توكن» من حسابك، بيتخزن على المتصفح ده بس — مش في الموقع ولا في الكود.</p>
+      <ol class="steps">
+        <li>افتح: <a id="tokLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">github.com/settings/personal-access-tokens/new</a></li>
+        <li>اسم التوكن: <b>منيو العنبر</b> — Expiration: سنة مثلًا.</li>
+        <li>Repository access → <b>Only select repositories</b> → اختار <b id="repoName">amber-menu</b></li>
+        <li>Permissions → Repository permissions → <b>Contents</b> → <b>Read and write</b></li>
+        <li>دوس <b>Generate token</b>، انسخ التوكن، والصقه تحت.</li>
+      </ol>
+      <label for="token">التوكن</label>
+      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+      <div class="warn">التوكن زي مفتاح المنيو: متبعتهوش لحد ومتحطّهوش في أي شات. لو حسيت إنه اتكشف، امسحه من GitHub واعمل واحد جديد.</div>
+      <button class="add" id="saveToken" style="margin-top:12px">اربط الحساب</button>
+    </div>
+  </section>
+
+  <!-- المحرر -->
+  <section id="editor" class="hidden">
+    <div class="card">
+      <h2>بيانات المحل</h2>
+      <label for="shopName">اسم المحل</label>
+      <input id="shopName" data-path="name">
+      <label for="shopWa">رقم الواتساب (بالكود الدولي، من غير +)</label>
+      <input id="shopWa" data-path="whatsapp" inputmode="tel">
+      <div class="switch">
+        <div class="t">إظهار الأسعار<small id="priceState">الأسعار مخفية دلوقتي</small></div>
+        <div class="sw" id="priceSwitch" role="switch" aria-checked="false" tabindex="0"></div>
+      </div>
+      <label for="priceNote">ملاحظة تحت السلة (تظهر لو الأسعار مخفية)</label>
+      <textarea id="priceNote" data-path="priceNote"></textarea>
+    </div>
+
+    <div id="cats"></div>
+    <button class="add" id="addCat">+ أضف قسم جديد</button>
+    <p class="note" style="text-align:center;margin-top:14px"><a id="previewLink" href="../" target="_blank" rel="noopener noreferrer">شوف المنيو على الموقع ↗</a></p>
+  </section>
+</main>
+
+<div class="bar hidden" id="bar">
+  <button class="btn-save" id="saveBtn" disabled>حفظ ونشر</button>
+  <button class="btn-ghost" id="logoutBtn">مسح التوكن</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- إعدادات الريبو ---------- */
+  var REPO = 'vipam0089-cyber/amber-menu';
+  var PATH = 'menu-data.json';
+  var BRANCH = 'main';
+  var API = 'https://api.github.com/repos/' + REPO + '/contents/' + PATH;
+  var TOKEN_KEY = 'amber-admin-token';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  };
+  var token = '';
+  var sha = '';
+  var data = null;
+  var dirty = false;
+
+  function toast(msg, bad) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.toggle('bad', !!bad);
+    t.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('on'); }, 2600);
+  }
+
+  function setConn(state, text) {
+    var el = $('#connState');
+    el.className = 'state ' + (state || '');
+    el.textContent = text;
+  }
+
+  /* ---------- views ---------- */
+  function setView(v) {
+    var views = { denied: '#denied', checking: '#checking', setup: '#setup', editor: '#editor' };
+    Object.keys(views).forEach(function (k) {
+      var el = $(views[k]);
+      if (el) el.classList.toggle('hidden', k !== v);
+    });
+    $('#hdr').classList.toggle('hidden', v === 'denied' || v === 'checking');
+    $('#bar').classList.toggle('hidden', v !== 'editor');
+    if (v === 'denied') document.title = '·';
+  }
+
+  /* ---------- base64 <-> utf8 ---------- */
+  function b64encode(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64decode(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  /* ---------- API ---------- */
+  function apiGet() {
+    return fetch(API + '?ref=' + BRANCH + '&t=' + Date.now(), {
+      cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' }
+    }).then(function (r) {
+      if (r.status === 401) throw new Error('التوكن مش صالح — اعمله واحد جديد.');
+      if (r.status === 403) throw new Error('التوكن مش مسموح له — اتأكد إن Contents = Read and write.');
+      if (r.status === 404) throw new Error('مش لاقي ملف البيانات في الريبو.');
+      if (!r.ok) throw new Error('مشكلة في الاتصال بـ GitHub (' + r.status + ')');
+      return r.json();
+    });
+  }
+
+  function apiPut(jsonText) {
+    return fetch(API, {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'تعديل المنيو من صفحة الإدارة',
+        content: b64encode(jsonText),
+        sha: sha,
+        branch: BRANCH
+      })
+    }).then(function (r) {
+      if (r.status === 401) throw new Error('التوكن مش صالح — اعمله واحد جديد.');
+      if (r.status === 403) throw new Error('التوكن مش مسموح له يكتب — اتأكد إن Contents = Read and write.');
+      if (r.status === 409) throw new Error('الملف اتغيّر من مكان تاني — اعمل تحديث للصفحة وجرب تاني.');
+      if (r.status === 422) throw new Error('البيانات مرفوضة من GitHub — جرب تحديث الصفحة.');
+      if (!r.ok) throw new Error('الحفظ فشل (' + r.status + ')');
+      return r.json();
+    });
+  }
+
+  /* ---------- sizes ---------- */
+  function sizeGroup(it) {
+    return (it.options || []).filter(function (o) { return (o.choices || []).length; })[0] || null;
+  }
+  function absPrices(it) {
+    var g = sizeGroup(it);
+    var base = it.price || 0;
+    if (!g) return [{ label: 'السعر', value: base, i: -1 }];
+    return g.choices.map(function (c, i) { return { label: c.label, value: base + (c.delta || 0), i: i }; });
+  }
+  function setAbs(it, idx, val) {
+    var g = sizeGroup(it);
+    if (!g || idx < 0) { it.price = val; return; }
+    var base = it.price || 0;
+    if (idx === 0) {
+      var olds = g.choices.map(function (c) { return base + (c.delta || 0); });
+      it.price = val;
+      g.choices.forEach(function (c, i) { c.delta = i === 0 ? 0 : Math.max(0, olds[i] - val); });
+    } else {
+      g.choices[idx].delta = Math.max(0, val - base);
+    }
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    $('#shopName').value = data.name || '';
+    $('#shopWa').value = data.whatsapp || '';
+    $('#priceNote').value = data.priceNote || '';
+    var on = data.showPrices === true;
+    $('#priceSwitch').classList.toggle('on', on);
+    $('#priceSwitch').setAttribute('aria-checked', on ? 'true' : 'false');
+    $('#priceState').textContent = on ? 'الأسعار ظاهرة على المنيو' : 'الأسعار مخفية دلوقتي';
+    $('#brandSub').textContent = data.name || '';
+
+    var cats = data.categories || [];
+    $('#cats').innerHTML = cats.map(function (c, ci) {
+      var items = c.items || [];
+      return '<div class="cat" data-ci="' + ci + '">' +
+        '<div class="cat-head">' +
+          '<span style="font-size:11px;color:var(--muted);font-weight:700">قسم ' + (ci + 1) + '</span>' +
+          '<button class="del" data-delcat="' + ci + '">احذف القسم</button>' +
+        '</div>' +
+        '<input class="catname" data-path="categories.' + ci + '.name" value="' + esc(c.name) + '" placeholder="اسم القسم">' +
+        items.map(function (it, ii) {
+          var sizes = absPrices(it).map(function (s) {
+            return '<div class="sz"><span>' + esc(s.label) + '</span>' +
+              '<input type="number" inputmode="decimal" min="0" step="1" ' +
+              'data-size="' + ci + '.' + ii + '.' + s.i + '" value="' + esc(s.value) + '"></div>';
+          }).join('');
+          return '<div class="item" data-ii="' + ii + '">' +
+            '<div class="head"><span class="idx">' + (ii + 1) + '</span>' +
+              '<button class="del" data-delitem="' + ci + '.' + ii + '">احذف</button></div>' +
+            '<div class="photo-row">' +
+              '<div class="pthumb">' + (it.photo ? '<img src="' + esc(it.photo) + '" alt="">' : esc((it.name || '؟').trim().charAt(0))) + '</div>' +
+              '<label class="pbtn" for="pf-' + ci + '-' + ii + '" data-photolabel="' + ci + '.' + ii + '">' + (it.photo ? 'غيّر الصورة' : 'حطّ صورة') + '</label>' +
+              '<input id="pf-' + ci + '-' + ii + '" type="file" accept="image/*" hidden data-photo="' + ci + '.' + ii + '">' +
+              (it.photo ? '<button class="pdel" data-delphoto="' + ci + '.' + ii + '">امسح الصورة</button>' : '') +
+            '</div>' +
+            '<label>اسم العطر</label>' +
+            '<input data-path="categories.' + ci + '.items.' + ii + '.name" value="' + esc(it.name) + '">' +
+            '<label>الوصف</label>' +
+            '<textarea data-path="categories.' + ci + '.items.' + ii + '.desc">' + esc(it.desc || '') + '</textarea>' +
+            '<label>الأسعار (ج.م)</label>' +
+            '<div class="sizes">' + sizes + '</div>' +
+          '</div>';
+        }).join('') +
+        '<button class="add" data-additem="' + ci + '">+ أضف عطر في ' + esc(c.name) + '</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj); }
+  function setPath(obj, path, val) {
+    var parts = path.split('.'), last = parts.pop();
+    var t = parts.reduce(function (o, k) { return o[k]; }, obj);
+    t[last] = val;
+  }
+  function markDirty() { dirty = true; if (token) { var b = $('#saveBtn'); b.disabled = false; b.textContent = 'حفظ ونشر'; } }
+
+  /* ---------- صور ---------- */
+  var MAX_BYTES = 190 * 1024;
+
+  function drawSquare(img, size) {
+    var cv = document.createElement('canvas');
+    cv.width = size; cv.height = size;
+    var cx = cv.getContext('2d');
+    cx.fillStyle = '#0B0908'; cx.fillRect(0, 0, size, size);
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var side = Math.min(w, h);
+    cx.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, size, size);
+    return cv;
+  }
+
+  function compress(file) {
+    return new Promise(function (resolve, reject) {
+      if (!/^image\//.test(file.type || '')) { reject(new Error('الملف ده مش صورة')); return; }
+      var img = new Image();
+      img.onload = function () {
+        var sizes = [900, 760, 620, 480];
+        var qs = [0.86, 0.78, 0.68, 0.58];
+        var si = 0, qi = 0;
+        (function next() {
+          if (si >= sizes.length) { reject(new Error('الصورة كبيرة أوي — جرّب صورة تانية')); return; }
+          var cv = drawSquare(img, sizes[si]);
+          cv.toBlob(function (blob) {
+            if (!blob) { reject(new Error('مش قادر أقرا الصورة')); return; }
+            if (blob.size <= MAX_BYTES) { resolve(blob); return; }
+            qi++;
+            if (qi >= qs.length) { qi = 0; si++; }
+            next();
+          }, 'image/jpeg', qs[qi]);
+        })();
+      };
+      img.onerror = function () { reject(new Error('الملف مش صورة مفهومة')); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  function blobToB64(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { var s = String(fr.result); resolve(s.slice(s.indexOf(',') + 1)); };
+      fr.onerror = function () { reject(new Error('مش قادر أقرا الصورة')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  function uploadPhoto(blob, name) {
+    return blobToB64(blob).then(function (b64) {
+      return fetch('https://api.github.com/repos/' + REPO + '/contents/img/' + name, {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'صورة عطر: ' + name, content: b64, branch: BRANCH })
+      });
+    }).then(function (r) {
+      if (r.status === 401) throw new Error('التوكن مش صالح — اعمله واحد جديد.');
+      if (r.status === 403) throw new Error('التوكن مش مسموح له يرفع — اتأكد إن Contents = Read and write.');
+      if (r.status === 413) throw new Error('الصورة كبيرة على GitHub.');
+      if (!r.ok) throw new Error('رفع الصورة فشل (' + r.status + ')');
+      return r.json();
+    });
+  }
+
+  function handlePhoto(input) {
+    var file = input.files && input.files[0];
+    var parts = input.dataset.photo.split('.').map(Number);
+    input.value = '';
+    if (!file) return;
+    if (!token || !data) { toast('مش مسموح', true); return; }
+    var item = data.categories[parts[0]].items[parts[1]];
+    var label = $('[data-photolabel="' + input.dataset.photo + '"]');
+    var btn = $('#saveBtn');
+    if (label) { label.textContent = 'بيجهّز…'; label.classList.add('busy'); }
+    btn.disabled = true;
+    compress(file).then(function (blob) {
+      if (label) label.textContent = 'بيرفع…';
+      var nm = (item.id || 'item') + '-' + Date.now().toString(36) + '.jpg';
+      return uploadPhoto(blob, nm).then(function () { return 'img/' + nm; });
+    }).then(function (path) {
+      if (label) label.textContent = 'بيحفظ…';
+      item.photo = path;
+      return apiPut(JSON.stringify(data, null, 2) + '\n').then(function (res) {
+        sha = (res.content && res.content.sha) || sha;
+        dirty = false;
+        render();
+        btn.disabled = false; btn.textContent = 'حفظ ونشر';
+        toast('الصورة اترفعت وبقت على المنيو ✓');
+      });
+    }).catch(function (e) {
+      if (label) { label.textContent = 'حطّ صورة'; label.classList.remove('busy'); }
+      btn.disabled = false;
+      toast(e.message || 'الرفع فشل', true);
+    });
+  }
+
+  /* ---------- actions ---------- */
+  function addItem(ci) {
+    var cat = data.categories[ci];
+    cat.items = cat.items || [];
+    var last = cat.items[cat.items.length - 1];
+    var proto = last ? JSON.parse(JSON.stringify(sizeGroup(last) || null)) : null;
+    if (!proto) proto = { label: 'الحجم', required: true, choices: [{ label: '30 مل', delta: 0 }, { label: '50 مل', delta: 0 }, { label: '100 مل', delta: 0 }] };
+    cat.items.push({ id: 'item-' + Date.now().toString(36), name: 'عطر جديد', desc: '', price: 0, options: [proto] });
+    render(); markDirty();
+    var box = $$('.cat')[ci];
+    if (box) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  function addCat() {
+    data.categories = data.categories || [];
+    data.categories.push({ id: 'cat-' + Date.now().toString(36), name: 'قسم جديد', icon: 'bottle', hero: '', note: '', items: [] });
+    render(); markDirty();
+    var boxes = $$('.cat');
+    if (boxes.length) boxes[boxes.length - 1].scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  function save() {
+    var btn = $('#saveBtn');
+    if (!token || !data) { toast('مش مسموح', true); return; }
+    btn.disabled = true; btn.textContent = 'بيحفظ…'; btn.classList.add('pulse');
+    var obj = JSON.parse(JSON.stringify(data));
+    (obj.categories || []).forEach(function (c) {
+      (c.items || []).forEach(function (it) {
+        var g = sizeGroup(it);
+        if (g) g.choices.forEach(function (ch, i) { if (i === 0) ch.delta = 0; });
+      });
+    });
+    apiPut(JSON.stringify(obj, null, 2) + '\n').then(function (res) {
+      sha = (res.content && res.content.sha) || sha;
+      data = obj;
+      dirty = false;
+      btn.classList.remove('pulse');
+      btn.textContent = 'اتحفظ ✓';
+      toast('اتحفظ ونزل على المنيو — افتح اللينك وشوف');
+      setTimeout(function () { btn.textContent = 'حفظ ونشر'; btn.disabled = false; }, 2200);
+    }).catch(function (e) {
+      btn.classList.remove('pulse');
+      btn.textContent = 'حفظ ونشر'; btn.disabled = false;
+      toast(e.message || 'الحفظ فشل', true);
+    });
+  }
+
+  /* ---------- token ---------- */
+  function connect(tok) {
+    token = (tok || '').trim();
+    if (!token) { toast('الصق التوكن الأول', true); return; }
+    setView('checking');
+    apiGet().then(function (j) {
+      sha = j.sha;
+      data = JSON.parse(b64decode(j.content || ''));
+      try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+      $('#brandLogo').innerHTML = '';
+      setConn('ok', 'متوصل');
+      $('#saveBtn').disabled = false;
+      setView('editor');
+      render();
+      document.title = 'إدارة المنيو';
+      toast('تمام — تقدر تعدّل وتحفظ');
+    }).catch(function (e) {
+      data = null; token = '';
+      try { localStorage.removeItem(TOKEN_KEY); } catch (e2) {}
+      setView('denied');
+      toast(e.message || 'التوكن مش شغال', true);
+    });
+  }
+
+  function logout() {
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    token = ''; sha = ''; data = null;
+    setView('denied');
+  }
+
+  /* ---------- events ---------- */
+  function bind() {
+    $('#saveToken').addEventListener('click', function () { connect($('#token').value); });
+    $('#token').addEventListener('keydown', function (e) { if (e.key === 'Enter') connect($('#token').value); });
+    $('#logoutBtn').addEventListener('click', logout);
+    $('#saveBtn').addEventListener('click', save);
+    $('#addCat').addEventListener('click', addCat);
+
+    $('#priceSwitch').addEventListener('click', function () {
+      if (!data) return;
+      data.showPrices = !(data.showPrices === true);
+      render(); markDirty();
+    });
+
+    document.addEventListener('input', function (e) {
+      var el = e.target;
+      if (!data) return;
+      if (el.dataset && el.dataset.path) {
+        setPath(data, el.dataset.path, el.value);
+        if (el.dataset.path === 'name') $('#brandSub').textContent = el.value || '';
+        markDirty();
+        return;
+      }
+      if (el.dataset && el.dataset.size) {
+        var p = el.dataset.size.split('.').map(Number);
+        var it = data.categories[p[0]].items[p[1]];
+        var v = parseFloat(el.value);
+        setAbs(it, p[2], isNaN(v) ? 0 : v);
+        markDirty();
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      var el = e.target;
+      if (el.dataset && el.dataset.photo) { handlePhoto(el); return; }
+      if (el.dataset && el.dataset.size) { render(); }
+    });
+
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-delitem],[data-delcat],[data-additem],[data-delphoto]') : null;
+      if (!b || !data) return;
+      if (b.dataset.delphoto) {
+        var pp = b.dataset.delphoto.split('.').map(Number);
+        delete data.categories[pp[0]].items[pp[1]].photo;
+        render(); markDirty();
+        return;
+      }
+      if (b.dataset.delitem) {
+        var p = b.dataset.delitem.split('.').map(Number);
+        if (!confirm('تحذف العطر ده؟')) return;
+        data.categories[p[0]].items.splice(p[1], 1);
+        render(); markDirty();
+      } else if (b.dataset.delcat) {
+        if (!confirm('تحذف القسم كله بكل عطوره؟')) return;
+        data.categories.splice(+b.dataset.delcat, 1);
+        render(); markDirty();
+      } else if (b.dataset.additem !== undefined) {
+        addItem(+b.dataset.additem);
+      }
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+      if (dirty) { e.preventDefault(); e.returnValue = ''; }
+    });
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    bind();
+    $('#repoName').textContent = REPO.split('/')[1];
+    var saved = '';
+    try { saved = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+    if (saved) { connect(saved); }
+    else if (location.hash === '#setup') { setView('setup'); }
+    else { setView('denied'); }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
