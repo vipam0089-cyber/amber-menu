@@ -311,7 +311,7 @@
             '<div class="head"><span class="idx">' + (ii + 1) + '</span>' +
               '<button class="del" data-delitem="' + ci + '.' + ii + '">احذف العطر</button></div>' +
             '<div class="photo-row">' +
-              '<div class="pthumb">' + (it.photo ? '<img src="' + esc(it.photo) + '" alt="" onerror="this.onerror=null;this.src=\'https://raw.githubusercontent.com/' + REPO + '/main/' + esc(String(it.photo).replace(/^\/+/, '')) + '\'">' : esc((it.name || '؟').trim().charAt(0))) + '</div>' +
+              '<div class="pthumb">' + (it.photo ? '<img src="' + esc(/^(data:|https?:)/i.test(it.photo) ? it.photo : 'https://raw.githubusercontent.com/' + REPO + '/main/' + String(it.photo).replace(/^\/+/, '')) + '" alt="" onerror="this.onerror=null;this.src=\'' + esc(String(it.photo).replace(/^\/+/, '')) + '\'">' : esc((it.name || '؟').trim().charAt(0))) + '</div>' +
               '<label class="pbtn" for="pf-' + ci + '-' + ii + '" data-photolabel="' + ci + '.' + ii + '">' + (it.photo ? 'غيّر الصورة' : 'حطّ صورة') + '</label>' +
               '<input id="pf-' + ci + '-' + ii + '" type="file" accept="image/*" hidden data-photo="' + ci + '.' + ii + '">' +
               (it.photo ? '<button class="pdel" data-delphoto="' + ci + '.' + ii + '">امسح الصورة</button>' : '') +
@@ -590,4 +590,4 @@
 })();
 </script>
 </body>
-                                        </html>
+                                                                      </html>
