@@ -718,10 +718,16 @@ footer{padding:8px 14px 120px}
   }
 
   /* ---------- cart ---------- */
+  function deliveryMode() { return SHOP.deliveryMode === 'area' ? 'area' : 'fixed'; }
+  function deliveryText(fee) {
+    if (deliveryMode() === 'area') return 'حسب المنطقة';
+    return fee ? money(fee) : 'مجانًا';
+  }
+
   function cartTotals() {
     var sub = state.cart.reduce(function (s, l) { return s + l.unit * l.qty; }, 0);
     var fee = 0;
-    if (state.orderType === 'delivery' && SHOP.deliveryFee) {
+    if (state.orderType === 'delivery' && deliveryMode() === 'fixed' && SHOP.deliveryFee) {
       var free = SHOP.freeDeliveryOver && sub >= SHOP.freeDeliveryOver;
       fee = free ? 0 : SHOP.deliveryFee;
     }
@@ -781,7 +787,7 @@ footer{padding:8px 14px 120px}
       '<div class="block"><label for="fNote">ملاحظات على الطلب</label><input id="fNote" placeholder="أي حاجة تحب تقولها للمحل" value="' + esc(state.fNote || '') + '"></div>' +
       (SHOW
         ? '<div class="tot"><div class="r"><span>المجموع</span><b>' + money(t.sub) + '</b></div>' +
-          (state.orderType === 'delivery' ? '<div class="r"><span>التوصيل</span><b>' + (t.fee ? money(t.fee) : 'مجانًا') + '</b></div>' : '') +
+          (state.orderType === 'delivery' ? '<div class="r"><span>التوصيل</span><b>' + deliveryText(t.fee) + '</b></div>' : '') +
           '<div class="r big"><span>الإجمالي</span><b>' + money(t.total) + '</b></div>' +
           (SHOP.minOrder && state.orderType === 'delivery' && t.sub < SHOP.minOrder ? '<div class="hintline">أقل قيمة للطلب ' + money(SHOP.minOrder) + ' — ناقصك ' + money(SHOP.minOrder - t.sub) + '</div>' : '') +
           (SHOP.freeDeliveryOver && t.sub < SHOP.freeDeliveryOver ? '<div class="hintline">التوصيل مجانًا لو طلبك فوق ' + money(SHOP.freeDeliveryOver) + '</div>' : '') +
@@ -814,7 +820,7 @@ footer{padding:8px 14px 120px}
     L.push('----------------------');
     if (SHOW) {
       L.push('المجموع: ' + money(t.sub));
-      if (state.orderType === 'delivery') L.push('التوصيل: ' + (t.fee ? money(t.fee) : 'مجانًا'));
+      if (state.orderType === 'delivery') L.push('التوصيل: ' + deliveryText(t.fee));
       L.push('*الإجمالي: ' + money(t.total) + '*');
     } else {
       L.push('الأسعار والتوصيل بالاتفاق على واتساب.');
