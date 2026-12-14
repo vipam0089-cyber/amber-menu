@@ -56,6 +56,7 @@
   .pthumb{width:52px;height:52px;border-radius:12px;overflow:hidden;flex:0 0 auto;border:1px solid var(--line);
     background:#1A1512;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--gold)}
   .pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  #coverThumb img{object-fit:contain;background:#0B0908}
   .pbtn{font:inherit;font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(201,167,90,.10);
     border:1.3px solid rgba(201,167,90,.45);border-radius:11px;padding:9px 12px;text-align:center}
   .pbtn.busy{opacity:.6}
@@ -175,7 +176,7 @@
         <input id="coverInput" type="file" accept="image/*" hidden>
         <button class="pdel" id="coverClear">امسح الغلاف</button>
       </div>
-      <p class="note">من غير صورة، البانر بيطلع بهوية البراند (أسود وذهبي + اللوجو + الاسم). لو رفعت صورة، هتتحط خلف الاسم.</p>
+      <p class="note">الصورة اللي ترفعها بتظهر كاملة بنسبها الأصلية من غير أي قص، وبعرض الشاشة. من غير صورة، البانر بيطلع بهوية البراند (أسود وذهبي + اللوجو + الاسم).</p>
     </div>
 
     <div class="card">
@@ -417,6 +418,44 @@
     return cv;
   }
 
+  function drawScaled(img, maxW, maxH) {
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var k = Math.min(1, maxW / w, maxH / h);
+    var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+    var cv = document.createElement('canvas');
+    cv.width = cw; cv.height = ch;
+    var cx = cv.getContext('2d');
+    cx.fillStyle = '#0B0908'; cx.fillRect(0, 0, cw, ch);
+    cx.drawImage(img, 0, 0, cw, ch);
+    return cv;
+  }
+
+  /* الغلاف بنسبه الأصلية — من غير أي قص */
+  function compressCover(file) {
+    return new Promise(function (resolve, reject) {
+      if (!/^image\//.test(file.type || '')) { reject(new Error('الملف ده مش صورة')); return; }
+      var img = new Image();
+      img.onload = function () {
+        var dims = [[1000, 1600], [900, 1440], [760, 1200], [620, 980], [520, 820]];
+        var qs = [0.86, 0.78, 0.68, 0.58];
+        var di = 0, qi = 0;
+        (function next() {
+          if (di >= dims.length) { reject(new Error('الصورة كبيرة أوي — جرّب صورة تانية')); return; }
+          var cv = drawScaled(img, dims[di][0], dims[di][1]);
+          cv.toBlob(function (blob) {
+            if (!blob) { reject(new Error('مش قادر أقرا الصورة')); return; }
+            if (blob.size <= MAX_BYTES) { resolve(blob); return; }
+            qi++;
+            if (qi >= qs.length) { qi = 0; di++; }
+            next();
+          }, 'image/jpeg', qs[qi]);
+        })();
+      };
+      img.onerror = function () { reject(new Error('الملف مش صورة مفهومة')); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
   function compress(file) {
     return new Promise(function (resolve, reject) {
       if (!/^image\//.test(file.type || '')) { reject(new Error('الملف ده مش صورة')); return; }
@@ -507,7 +546,7 @@
     var btn = $('#saveBtn');
     btn.disabled = true;
     toast('بيجهّز الصورة…');
-    compress(file).then(function (blob) {
+    compressCover(file).then(function (blob) {
       var nm = 'cover-' + Date.now().toString(36) + '.jpg';
       return uploadPhoto(blob, nm).then(function () { return 'img/' + nm; });
     }).then(function (path) {
