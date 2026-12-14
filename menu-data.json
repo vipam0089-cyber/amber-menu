@@ -60,7 +60,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "photo": "img/khamra-mxnpfwbi.jpg"
         },
         {
           "id": "sauvage",
@@ -86,8 +87,7 @@
                 }
               ]
             }
-          ],
-          "photo": "img/sauvage-mxnpfaoo.jpg"
+          ]
         },
         {
           "id": "invictus",
