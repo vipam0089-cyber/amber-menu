@@ -735,10 +735,10 @@ footer{padding:8px 14px 120px}
           (SHOW ? '<span class="ci-price">' + money(l.unit * l.qty) + '</span>' : '') + '</div></div></div>';
       }).join('') +
       '<button class="more" id="moreBtn">+ زوّد أصناف تانية</button>' +
-      '<div class="block"><label for="fName">الاسم</label><input id="fName" autocomplete="name" placeholder="اسمك" value="' + esc(state.fName || '') + '"></div>' +
-      '<div class="block"><label for="fPhone">رقم الموبايل</label><input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="' + esc(state.fPhone || '') + '"></div>' +
+      '<div class="block"><label for="fName">الاسم (اختياري)</label><input id="fName" autocomplete="name" placeholder="اسمك" value="' + esc(state.fName || '') + '"></div>' +
+      '<div class="block"><label for="fPhone">رقم الموبايل (اختياري)</label><input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="' + esc(state.fPhone || '') + '"></div>' +
       (state.orderType === 'delivery'
-        ? '<div class="block"><label for="fAddr">العنوان</label><input id="fAddr" autocomplete="street-address" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة" value="' + esc(state.fAddr || '') + '"></div>'
+        ? '<div class="block"><label for="fAddr">العنوان (اختياري)</label><input id="fAddr" autocomplete="street-address" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة" value="' + esc(state.fAddr || '') + '"></div>'
         : '') +
       (state.orderType === 'table'
         ? '<div class="block"><label for="fTable">رقم الترابيزة</label><input id="fTable" inputmode="numeric" placeholder="مثال: 7" value="' + esc(state.table || '') + '"></div>'
@@ -810,9 +810,7 @@ footer{padding:8px 14px 120px}
     var bad = [];
     ['fName', 'fPhone'].forEach(function (id) { var el = $('#' + id); if (el) el.classList.remove('bad'); });
     ['fAddr', 'fTable'].forEach(function (id) { var el = $('#' + id); if (el) el.classList.remove('bad'); });
-    if (!(state.fName || '').trim()) { bad.push('الاسم مطلوب'); $('#fName').classList.add('bad'); }
-    if (!/^[0-9+\s-]{8,}$/.test((state.fPhone || '').trim())) { bad.push('رقم الموبايل ناقص'); $('#fPhone').classList.add('bad'); }
-    if (state.orderType === 'delivery' && !(state.fAddr || '').trim()) { bad.push('العنوان مطلوب للتوصيل'); $('#fAddr').classList.add('bad'); }
+    if ((state.fPhone || '').trim() && !/^[0-9+\s-]{8,}$/.test((state.fPhone || '').trim())) { bad.push('رقم الموبايل شكله مش مظبوط'); $('#fPhone').classList.add('bad'); }
     if (state.orderType === 'table' && !(state.table || '').trim()) { bad.push('رقم الترابيزة مطلوب'); $('#fTable').classList.add('bad'); }
     if (SHOW && SHOP.minOrder && state.orderType === 'delivery' && cartTotals().sub < SHOP.minOrder) bad.push('أقل قيمة للطلب ' + money(SHOP.minOrder));
     if (bad.length) { err.textContent = bad.join(' · '); err.classList.add('on'); return; }
