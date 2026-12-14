@@ -168,6 +168,17 @@
     </div>
 
     <div class="card">
+      <h2>صورة الغلاف (البانر اللي فوق)</h2>
+      <div class="photo-row">
+        <div class="pthumb" id="coverThumb">—</div>
+        <label class="pbtn" for="coverInput">ارفع صورة غلاف</label>
+        <input id="coverInput" type="file" accept="image/*" hidden>
+        <button class="pdel" id="coverClear">امسح الغلاف</button>
+      </div>
+      <p class="note">من غير صورة، البانر بيطلع بهوية البراند (أسود وذهبي + اللوجو + الاسم). لو رفعت صورة، هتتحط خلف الاسم.</p>
+    </div>
+
+    <div class="card">
       <h2>الطلب والتوصيل</h2>
       <label for="delFee">رسوم التوصيل (ج.م) — سيبها 0 لو التوصيل مجاني</label>
       <input id="delFee" data-path="deliveryFee" data-num="1" inputmode="decimal" type="number" min="0" step="1">
@@ -333,6 +344,11 @@
     $('#minOrd').value = data.minOrder || 0;
     $('#freeOver').value = data.freeDeliveryOver || 0;
     $('#cur').value = data.currency || '';
+    var cov = data.cover || '';
+    var covCustom = cov && (/^(data:|https?:)/i.test(cov) || /^img\//.test(cov));
+    $('#coverThumb').innerHTML = covCustom
+      ? '<img src="' + esc(/^(data:|https?:)/i.test(cov) ? cov : 'https://raw.githubusercontent.com/' + REPO + '/main/' + cov) + '" alt="">'
+      : '<span style="font-size:11px;color:var(--muted)">بانر البراند</span>';
     data.ui = data.ui || {};
     $('#noteLabel').value = data.ui.noteLabel || '';
     $('#notePlaceholder').value = data.ui.notePlaceholder || '';
@@ -483,6 +499,31 @@
     });
   }
 
+  function handleCover(input) {
+    var file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    if (!token || !data) { toast('مش مسموح', true); return; }
+    var btn = $('#saveBtn');
+    btn.disabled = true;
+    toast('بيجهّز الصورة…');
+    compress(file).then(function (blob) {
+      var nm = 'cover-' + Date.now().toString(36) + '.jpg';
+      return uploadPhoto(blob, nm).then(function () { return 'img/' + nm; });
+    }).then(function (path) {
+      data.cover = path;
+      return apiPut(JSON.stringify(data, null, 2) + '\n').then(function (res) {
+        sha = (res.content && res.content.sha) || sha;
+        dirty = false; render();
+        btn.disabled = false; btn.textContent = 'حفظ ونشر';
+        toast('صورة الغلاف اتحفظت ✓');
+      });
+    }).catch(function (e) {
+      btn.disabled = false;
+      toast(e.message || 'رفع الغلاف فشل', true);
+    });
+  }
+
   /* ---------- actions ---------- */
   function addItem(ci) {
     var cat = data.categories[ci];
@@ -566,6 +607,16 @@
     $('#logoutBtn').addEventListener('click', logout);
     $('#saveBtn').addEventListener('click', save);
     $('#addCat').addEventListener('click', addCat);
+    $('#coverInput').addEventListener('change', function () { handleCover(this); });
+    $('#coverClear').addEventListener('click', function () {
+      if (!data || !token) return;
+      if (!confirm('تمسح صورة الغلاف وترجع لبانر البراند؟')) return;
+      data.cover = '';
+      apiPut(JSON.stringify(data, null, 2) + '\n').then(function (res) {
+        sha = (res.content && res.content.sha) || sha;
+        dirty = false; render(); toast('الغلاف اتمسح — رجع بانر البراند');
+      }).catch(function (e) { toast(e.message || 'الحفظ فشل', true); });
+    });
 
     $('#priceSwitch').addEventListener('click', function () {
       if (!data) return;
@@ -646,4 +697,4 @@
 })();
 </script>
 </body>
-</html>
+  </html>
