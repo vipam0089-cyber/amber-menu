@@ -236,6 +236,8 @@ html[data-theme="gold"] .pricenote{background:rgba(201,167,90,.08);border-color:
 .row:last-child{border-bottom:0}
 .row:active{background:rgba(176,138,62,.07)}
 .row .ri{flex:1;min-width:0}
+.row .rimg{width:44px;height:44px;border-radius:12px;overflow:hidden;flex:0 0 auto;border:1px solid var(--line2);background:#1A1512;display:flex;align-items:center;justify-content:center}
+.row .rimg img{width:100%;height:100%;object-fit:cover;display:block}
 .row h3{font-family:var(--display);font-weight:700;font-size:14.5px;line-height:1.3}
 .row .rd{font-size:11.5px;color:var(--muted);margin-top:1px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .row .rp{display:flex;gap:6px;flex:0 0 auto}
@@ -466,6 +468,8 @@ footer{padding:8px 14px 120px}
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var store = 'menu-cart:' + (SHOP.id || 'shop');
+  // مصدر البيانات الحيّ على GitHub — أي تعديل من صفحة الإدارة بيظهر هنا فورًا
+  var LIVE = window.MENU_LIVE || { repo: 'vipam0089-cyber/amber-menu', path: 'menu-data.json', ref: 'main' };
 
   var state = {
     cart: [],
@@ -542,16 +546,18 @@ footer{padding:8px 14px 120px}
   /* ---------- rail ---------- */
   function renderRail() {
     var cats = SHOP.categories || [];
-    $('#rail').innerHTML = cats.map(function (c, i) {
-      return '<button class="chip' + (i === 0 ? ' on' : '') + '" data-cat="' + esc(c.id) + '">' + icon(c.icon) + esc(c.name) + '</button>';
+    var railEl = $('#rail');
+    railEl.innerHTML = cats.map(function (c, i) {
+      var on = state.active ? c.id === state.active : i === 0;
+      return '<button class="chip' + (on ? ' on' : '') + '" data-cat="' + esc(c.id) + '">' + icon(c.icon) + esc(c.name) + '</button>';
     }).join('');
-    $('#rail').addEventListener('click', function (e) {
+    railEl.onclick = function (e) {
       var b = e.target.closest('.chip'); if (!b) return;
       var el = document.getElementById('cat-' + b.dataset.cat);
       if (!el) return;
       var y = el.getBoundingClientRect().top + window.scrollY - 118;
       window.scrollTo({ top: y, behavior: 'smooth' });
-    });
+    };
   }
 
   /* ---------- menu ---------- */
@@ -583,7 +589,9 @@ footer{padding:8px 14px 120px}
     } else {
       cells = '<button class="pc" data-addv="' + esc(it.id) + '" data-ci="-1"><b>' + (SHOW ? fmt(it.price) : 'اطلب') + '</b></button>';
     }
-    return '<div class="row' + (it.soldOut ? ' sold' : '') + '" data-open="' + esc(it.id) + '">' +
+    var ph = photoOf(it);
+    var thumb = ph ? '<div class="rimg"><img src="' + esc(ph) + '" alt="' + esc(it.name) + '" loading="lazy"></div>' : '';
+    return '<div class="row' + (it.soldOut ? ' sold' : '') + '" data-open="' + esc(it.id) + '">' + thumb +
       '<div class="ri"><h3>' + esc(it.name) + (it.badge ? '<span class="rbadge">' + esc(it.badge) + '</span>' : '') + '</h3>' +
       (it.desc ? '<div class="rd">' + esc(it.desc) + '</div>' : '') + '</div>' +
       (it.soldOut ? '<span class="soldtag">خلص دلوقتي</span>' : '<div class="rp">' + cells + '</div>') + '</div>';
@@ -957,6 +965,15 @@ footer{padding:8px 14px 120px}
     saveCart(); renderCartBar();
   }
 
+  function renderFoot() {
+    $('#foot').innerHTML = '<div class="fcard"><h3>' + esc(SHOP.name) + '</h3>' +
+      (SHOP.address ? '<div class="frow"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span>' + esc(SHOP.address) + '</span></div>' : '') +
+      (SHOP.phone ? '<div class="frow"><svg viewBox="0 0 24 24"><path d="M5 3h3l2 5-2 1.5a12 12 0 0 0 6 6L15.5 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 3 5.2 2 2 0 0 1 5 3z"/></svg><span><b class="num">' + esc(SHOP.phone) + '</b> — اطلب أو اسأل عن أي حاجة</span></div>' : '') +
+      (SHOP.hours ? '<div class="frow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>' + esc(SHOP.hours) + '</span></div>' : '') +
+      (SHOP.deliveryNote ? '<div class="frow"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span>' + esc(SHOP.deliveryNote) + '</span></div>' : '') +
+      '</div><div class="credit">المنيو إلكتروني — بيشتغل من غير تطبيق.<br>اطلب من موبايلك والطلب بيوصل على واتساب المحل مباشرة.</div>';
+  }
+
   /* ---------- init ---------- */
   function init() {
     var p = new URLSearchParams(location.search);
@@ -977,15 +994,35 @@ footer{padding:8px 14px 120px}
       var wrap = document.querySelector('.searchbar');
       wrap.parentNode.insertBefore(strip, wrap.nextSibling);
     }
-    $('#foot').innerHTML = '<div class="fcard"><h3>' + esc(SHOP.name) + '</h3>' +
-      (SHOP.address ? '<div class="frow"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span>' + esc(SHOP.address) + '</span></div>' : '') +
-      (SHOP.phone ? '<div class="frow"><svg viewBox="0 0 24 24"><path d="M5 3h3l2 5-2 1.5a12 12 0 0 0 6 6L15.5 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 3 5.2 2 2 0 0 1 5 3z"/></svg><span><b class="num">' + esc(SHOP.phone) + '</b> — اطلب أو اسأل عن أي حاجة</span></div>' : '') +
-      (SHOP.hours ? '<div class="frow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>' + esc(SHOP.hours) + '</span></div>' : '') +
-      (SHOP.deliveryNote ? '<div class="frow"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span>' + esc(SHOP.deliveryNote) + '</span></div>' : '') +
-      '</div><div class="credit">المنيو إلكتروني — بيشتغل من غير تطبيق.<br>اطلب من موبايلك والطلب بيوصل على واتساب المحل مباشرة.</div>';
+    renderFoot();
+  }
+
+  /* ---------- live data (من غير أي ريفريش) ---------- */
+  function applyLive(obj) {
+    if (!obj || !obj.categories || !obj.categories.length) return;
+    if (JSON.stringify(obj) === JSON.stringify(SHOP)) return;
+    var y = window.scrollY;
+    window.SHOP = obj; SHOP = obj;
+    CUR = SHOP.currency || 'ج.م';
+    SHOW = SHOP.showPrices !== false;
+    document.documentElement.dataset.theme = SHOP.theme || 'cream';
+    document.body.classList.toggle('no-prices', !SHOW);
+    renderBrand(); renderRail(); renderMenu(); renderFoot(); renderCartBar(); renderCart();
+    window.scrollTo(0, y);
+  }
+
+  function loadLive() {
+    if (!window.fetch || !LIVE || !LIVE.repo) return;
+    var url = 'https://api.github.com/repos/' + LIVE.repo + '/contents/' + LIVE.path +
+      '?ref=' + (LIVE.ref || 'main') + '&t=' + Date.now();
+    fetch(url, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw' } })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (txt) { if (txt) applyLive(JSON.parse(txt)); })
+      .catch(function () {});
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  loadLive();
 })();
 
 </script>
