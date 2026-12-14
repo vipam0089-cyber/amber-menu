@@ -147,6 +147,10 @@
       </div>
       <label for="priceNote">ملاحظة تحت السلة (تظهر لو الأسعار مخفية)</label>
       <textarea id="priceNote" data-path="priceNote"></textarea>
+      <label for="noteLabel">عنوان خانة الملاحظة في شاشة العطر</label>
+      <input id="noteLabel" data-path="ui.noteLabel" placeholder="ملاحظة على الصنف">
+      <label for="notePlaceholder">نص المثال اللي جوه خانة الملاحظة</label>
+      <input id="notePlaceholder" data-path="ui.notePlaceholder" placeholder="مثال: تغليف هدية، اسم على العلبة">
     </div>
 
     <div id="cats"></div>
@@ -286,6 +290,9 @@
     $('#shopName').value = data.name || '';
     $('#shopWa').value = data.whatsapp || '';
     $('#priceNote').value = data.priceNote || '';
+    data.ui = data.ui || {};
+    $('#noteLabel').value = data.ui.noteLabel || '';
+    $('#notePlaceholder').value = data.ui.notePlaceholder || '';
     var on = data.showPrices === true;
     $('#priceSwitch').classList.toggle('on', on);
     $('#priceSwitch').setAttribute('aria-checked', on ? 'true' : 'false');
@@ -332,7 +339,7 @@
   function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj); }
   function setPath(obj, path, val) {
     var parts = path.split('.'), last = parts.pop();
-    var t = parts.reduce(function (o, k) { return o[k]; }, obj);
+    var t = parts.reduce(function (o, k) { if (!o[k]) o[k] = {}; return o[k]; }, obj);
     t[last] = val;
   }
   function markDirty() { dirty = true; if (token) { var b = $('#saveBtn'); b.disabled = false; b.textContent = 'حفظ ونشر'; } }
@@ -590,4 +597,4 @@
 })();
 </script>
 </body>
-            </html>
+  </html>
