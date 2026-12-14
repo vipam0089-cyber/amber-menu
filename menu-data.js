@@ -30,11 +30,15 @@ window.SHOP = {
   deliveryFee: 0,
   minOrder: 0,
   orderTypes: ['delivery'],                      // توصيل بس
+  layout: 'rows',                                // 'rows' = صفوف مضغوطة بسعرين/تلاتة جانب بعض
+                                                 // 'cards' = كروت كبيرة بالصور
 
   categories: [
     {
       id: 'him',
       name: 'عطور رجالي',
+      icon: 'bottle',
+      hero: 'hero',
       note: 'عطور رجالي — كل عطر بأحجام ٣٠ و٥٠ و١٠٠ مل.',
       items: [
         {
@@ -96,6 +100,8 @@ window.SHOP = {
     {
       id: 'her',
       name: 'عطور حريمي',
+      icon: 'flower',
+      hero: 'oud',
       note: 'عطور حريمي — كل عطر بأحجام ٣٠ و٥٠ و١٠٠ مل.',
       items: [
         {
@@ -157,6 +163,8 @@ window.SHOP = {
     {
       id: 'eastern',
       name: 'شرقي وخليجي',
+      icon: 'flame',
+      hero: 'tools',
       note: 'عطور شرقية ثابتة، مناسبة للسهرات والمناسبات.',
       items: [
         {
@@ -218,6 +226,8 @@ window.SHOP = {
     {
       id: 'niche',
       name: 'نيتش وفخم',
+      icon: 'star',
+      hero: 'hero',
       note: 'خلطات مركّزة وفخمة، لفوحان أطول وطابع مميز.',
       items: [
         {
