@@ -5,7 +5,7 @@
   "tagline": "عطور شرقية وخلطات بتتعمل بالإيد في مصر — تختار اللي يعجبك وتطلبه على واتساب.",
   "theme": "gold",
   "logo": "logo",
-  "cover": "hero",
+  "cover": "banner",
   "openNow": true,
   "openLabel": "الطلب على واتساب",
   "closedLabel": "الطلب على واتساب",
@@ -33,7 +33,7 @@
       "id": "him",
       "name": "عطور رجالي",
       "icon": "bottle",
-      "hero": "hero",
+      "hero": "",
       "note": "عطور رجالي — كل عطر بأحجام 30 / 50 / 100 مل.",
       "items": [
         {
@@ -199,7 +199,7 @@
       "id": "her",
       "name": "عطور حريمي",
       "icon": "flower",
-      "hero": "oud",
+      "hero": "",
       "note": "عطور حريمي — كل عطر بأحجام 30 / 50 / 100 مل.",
       "items": [
         {
@@ -364,7 +364,7 @@
       "id": "eastern",
       "name": "شرقي وخليجي",
       "icon": "flame",
-      "hero": "tools",
+      "hero": "",
       "note": "عطور شرقية ثابتة، مناسبة للسهرات والمناسبات.",
       "items": [
         {
@@ -529,7 +529,7 @@
       "id": "niche",
       "name": "نيتش وفخم",
       "icon": "star",
-      "hero": "hero",
+      "hero": "",
       "note": "خلطات مركّزة وفخمة، لفوحان أطول وطابع مميز.",
       "items": [
         {
@@ -696,5 +696,6 @@
     "noteLabel": "ملاحظة على الصنف",
     "notePlaceholder": "مثال: تغليف هدية، اسم على العلبة…"
   },
-  "freeDeliveryOver": 1000
+  "freeDeliveryOver": 1000,
+  "contactImage": "contact"
 }
